@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Extract Flutter sources
-        run: base64 -d merchant-source.b64 > /tmp/merchant-source.zip && unzip -q /tmp/merchant-source.zip
+        run: base64 -d merchant-source.b64 > /tmp/merchant-source.zip && unzip -oq /tmp/merchant-source.zip
       - name: Install pinned Flutter
         run: |
           curl --fail --silent --show-error --location --retry 2 https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_3.50.3-stable.tar.xz -o /tmp/flutter.tar.xz
