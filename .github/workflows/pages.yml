@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Extract Flutter sources
-        run: base64 -d merchant-source.b64 > /tmp/merchant-source.zip && unzip -oq /tmp/merchant-source.zip
+        run: cat merchant-source.b64.part* | tr -d '\n' | base64 -d > /tmp/merchant-source.zip && unzip -oq /tmp/merchant-source.zip
       - name: Install pinned Flutter
         run: |
           curl --fail --silent --show-error --location --retry 2 https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_3.50.3-stable.tar.xz -o /tmp/flutter.tar.xz
@@ -24,6 +24,12 @@ jobs:
           tar -xf /tmp/flutter.tar.xz -C "$HOME"
           echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
       - run: flutter --disable-analytics
+      - name: Add web platform scaffolding
+        run: flutter create --platforms=web --project-name merchant_app .
+      - name: Brand the web page
+        run: |
+          sed -i 's#<title>merchant_app</title>#<title>توصيلة - التاجر</title>#' web/index.html
+          sed -i 's#"name": "merchant_app"#"name": "توصيلة التاجر"#; s#"short_name": "merchant_app"#"short_name": "توصيلة"#' web/manifest.json
       - run: flutter pub get --enforce-lockfile
       - run: flutter test
       - run: flutter build web --release --base-href /tawsila-merchant/
