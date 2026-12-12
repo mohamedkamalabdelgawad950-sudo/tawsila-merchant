@@ -1,0 +1,41 @@
+name: Publish merchant app to Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract Flutter sources
+        run: base64 -d merchant-source.b64 > /tmp/merchant-source.zip && unzip -q /tmp/merchant-source.zip
+      - name: Install pinned Flutter
+        run: |
+          curl --fail --silent --show-error --location --retry 2 https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_3.50.3-stable.tar.xz -o /tmp/flutter.tar.xz
+          echo '2e33e549e2dc61593bad95296ca55da2bae072c2d84e9c010d80a982037364ce  /tmp/flutter.tar.xz' | sha256sum -c -
+          tar -xf /tmp/flutter.tar.xz -C "$HOME"
+          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter --disable-analytics
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter test
+      - run: flutter build web --release --base-href /tawsila-merchant/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
