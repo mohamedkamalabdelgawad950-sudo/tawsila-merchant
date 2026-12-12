@@ -27,6 +27,21 @@ jobs:
       - run: flutter pub get --enforce-lockfile
       - run: flutter test
       - run: flutter build web --release --base-href /tawsila-merchant/
+      - name: Add Android platform scaffolding
+        run: flutter create --platforms=android --project-name merchant_app .
+      - name: Prepare the Android manifest
+        run: |
+          sed -i 's|android:label="merchant_app"|android:label="توصيلة التاجر"|' android/app/src/main/AndroidManifest.xml
+          grep -q 'android.permission.INTERNET' android/app/src/main/AndroidManifest.xml || sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' android/app/src/main/AndroidManifest.xml
+          cat android/app/src/main/AndroidManifest.xml
+      - name: Build release APK
+        run: flutter build apk --release
+      - name: Add the APK to the site
+        run: |
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          [ -f "$APK" ] || APK=build/app/outputs/apk/release/app-release.apk
+          cp "$APK" build/web/app-release.apk
+          ls -l build/web/app-release.apk
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/web
