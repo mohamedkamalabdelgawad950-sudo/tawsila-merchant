@@ -32,7 +32,7 @@ jobs:
           sed -i 's#"name": "merchant_app"#"name": "توصيلة التاجر"#; s#"short_name": "merchant_app"#"short_name": "توصيلة"#' web/manifest.json
       - run: flutter pub get --enforce-lockfile
       - run: flutter test
-      - run: flutter build web --release --base-href /tawsila-merchant/
+      - run: flutter build web --release --base-href /tawsila-merchant/ --pwa-strategy=none
       - name: Add source ZIP to the site
         run: |
           zip -r build/web/source.zip pubspec.yaml pubspec.lock lib test web analysis_options.yaml README.md
