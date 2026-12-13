@@ -33,6 +33,12 @@ jobs:
       - run: flutter pub get --enforce-lockfile
       - run: flutter test
       - run: flutter build web --release --base-href /tawsila-merchant/
+      - name: Add source ZIP to the site
+        run: |
+          zip -r build/web/source.zip pubspec.yaml pubspec.lock lib test web analysis_options.yaml README.md
+      - name: Add source ZIP to the site
+        run: |
+          zip -r build/web/source.zip pubspec.yaml pubspec.lock lib test web analysis_options.yaml README.md
       - name: Add Android platform scaffolding
         run: flutter create --platforms=android --project-name merchant_app .
       - name: Prepare the Android manifest
