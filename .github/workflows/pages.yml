@@ -17,21 +17,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Extract Flutter sources
         run: |
-          # The Flutter source is stored as a base64 ZIP in this repo. The
-          # GitHub web uploader can prefix an uploaded file with a number
-          # ("3-merchant-source.b64"), so prefer the newest such copy and
-          # otherwise use the plain archive, then the numbered chunks.
-          FULL=$(ls -1 [0-9]*-merchant-source.b64 2>/dev/null | sort -t- -k1 -n | tail -n 1)
-          if [ -z "$FULL" ] && [ -f merchant-source.b64 ]; then FULL=merchant-source.b64; fi
-          if [ -n "$FULL" ]; then
-            echo "full archive: $FULL"
-            base64 -d "$FULL" > /tmp/merchant-source.zip
-          else
-            SRC=$(ls -1 [0-9]*-merchant-source.b64.part* 2>/dev/null | sort -t- -k1 -n | tail -n 7 | tr '\n' ' ')
-            if [ -z "$SRC" ]; then SRC=$(ls -1 merchant-source.b64.part*); fi
-            echo "source chunks: $SRC"
-            cat $SRC | tr -d '\n' | base64 -d > /tmp/merchant-source.zip
-          fi
+          # The source is stored as base64 chunks. Files uploaded through the
+          # GitHub web uploader get a numeric prefix ("12-merchant-source.b64.part1"),
+          # so prefer the newest numbered set and fall back to the plain names.
+          SRC=$(ls -1 *merchant-source.b64.part* 2>/dev/null | grep -E '^[0-9]+-merchant-source\.b64\.part[0-9]+$' | sort -t- -k1 -n | tail -n 7 | tr '\n' ' ')
+          if [ -z "$SRC" ]; then SRC=$(ls -1 merchant-source.b64.part*); fi
+          echo "source chunks: $SRC"
+          cat $SRC | tr -d '\n' | base64 -d > /tmp/merchant-source.zip
           unzip -oq /tmp/merchant-source.zip
       - name: Install pinned Flutter
         run: |
