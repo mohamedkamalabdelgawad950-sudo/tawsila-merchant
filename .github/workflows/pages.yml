@@ -16,7 +16,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Extract Flutter sources
-        run: cat merchant-source.b64.part* | tr -d '\n' | base64 -d > /tmp/merchant-source.zip && unzip -oq /tmp/merchant-source.zip
+        run: |
+          # The source is stored as base64 chunks. Files uploaded through the
+          # GitHub web uploader get a numeric prefix ("12-merchant-source.b64.part1"),
+          # so prefer the newest numbered set and fall back to the plain names.
+          SRC=$(ls -1 *merchant-source.b64.part* 2>/dev/null | grep -E '^[0-9]+-merchant-source\.b64\.part[0-9]+$' | sort -t- -k1 -n | tail -n 7 | tr '\n' ' ')
+          if [ -z "$SRC" ]; then SRC=$(ls -1 merchant-source.b64.part*); fi
+          echo "source chunks: $SRC"
+          cat $SRC | tr -d '\n' | base64 -d > /tmp/merchant-source.zip
+          unzip -oq /tmp/merchant-source.zip
       - name: Install pinned Flutter
         run: |
           curl --fail --silent --show-error --location --retry 2 https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_3.50.3-stable.tar.xz -o /tmp/flutter.tar.xz
